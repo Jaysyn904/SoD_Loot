@@ -1,0 +1,14 @@
+# Ignore packed files
+*.erf
+*.hak
+*.tlk
+*.mod
+*.ndb
+*.nwm
+*.md5
+*.zip
+*.7z
+
+# Ignore the nasher directory
+.nasher/
+/_release

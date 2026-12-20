@@ -1,0 +1,304 @@
+{
+  "__data_type": "UTE ",
+  "Active": {
+    "type": "byte",
+    "value": 1
+  },
+  "Comment": {
+    "type": "cexostring",
+    "value": "This group has  Ogres."
+  },
+  "CreatureList": {
+    "type": "list",
+    "value": [
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 414
+        },
+        "CR": {
+          "type": "float",
+          "value": 20.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "x2_mindfveneratr"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 0
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 41
+        },
+        "CR": {
+          "type": "float",
+          "value": 22.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "nw_drgblack003"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 418
+        },
+        "CR": {
+          "type": "float",
+          "value": 23.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "x2_dragonshad001"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 47
+        },
+        "CR": {
+          "type": "float",
+          "value": 23.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "nw_drgblue003"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 49
+        },
+        "CR": {
+          "type": "float",
+          "value": 25.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "nw_drgred003"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 468
+        },
+        "CR": {
+          "type": "float",
+          "value": 26.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "nw_goldmflesh001"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 0
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 39
+        },
+        "CR": {
+          "type": "float",
+          "value": 30.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "nw_lich001"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 0
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 421
+        },
+        "CR": {
+          "type": "float",
+          "value": 33.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "x2_golem002"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 420
+        },
+        "CR": {
+          "type": "float",
+          "value": 37.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "x2_golem001"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 425
+        },
+        "CR": {
+          "type": "float",
+          "value": 39.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "x2_dragonpris001"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 1
+        }
+      },
+      {
+        "__struct_id": 0,
+        "Appearance": {
+          "type": "int",
+          "value": 405
+        },
+        "CR": {
+          "type": "float",
+          "value": 44.0
+        },
+        "ResRef": {
+          "type": "resref",
+          "value": "x2_dracolich001"
+        },
+        "SingleSpawn": {
+          "type": "byte",
+          "value": 1
+        }
+      }
+    ]
+  },
+  "Difficulty": {
+    "type": "int",
+    "value": 0
+  },
+  "DifficultyIndex": {
+    "type": "int",
+    "value": 2
+  },
+  "Faction": {
+    "type": "dword",
+    "value": 1
+  },
+  "LocalizedName": {
+    "type": "cexolocstring",
+    "value": {
+      "0": "Lvls 21-40",
+      "id": 14507
+    }
+  },
+  "MaxCreatures": {
+    "type": "int",
+    "value": 4
+  },
+  "OnEntered": {
+    "type": "resref",
+    "value": ""
+  },
+  "OnExhausted": {
+    "type": "resref",
+    "value": ""
+  },
+  "OnExit": {
+    "type": "resref",
+    "value": ""
+  },
+  "OnHeartbeat": {
+    "type": "resref",
+    "value": ""
+  },
+  "OnUserDefined": {
+    "type": "resref",
+    "value": ""
+  },
+  "PaletteID": {
+    "type": "byte",
+    "value": 6
+  },
+  "PlayerOnly": {
+    "type": "byte",
+    "value": 1
+  },
+  "RecCreatures": {
+    "type": "int",
+    "value": 2
+  },
+  "Reset": {
+    "type": "byte",
+    "value": 1
+  },
+  "ResetTime": {
+    "type": "int",
+    "value": 120
+  },
+  "Respawns": {
+    "type": "int",
+    "value": -1
+  },
+  "SpawnOption": {
+    "type": "int",
+    "value": 0
+  },
+  "Tag": {
+    "type": "cexostring",
+    "value": "sd_enc2"
+  },
+  "TemplateResRef": {
+    "type": "resref",
+    "value": "sd_enc2"
+  }
+}
