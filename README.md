@@ -8,4 +8,4 @@ Repository for further development of the Slayers of Darkmoon loot generation sy
 * 1.) Using a hak editor, extract the contents of prc8_include.hak into a folder
 * 2.) Open nasher.cfg with a text editor.
 * 3.) Update the existing filepath to the includes to be the folder you made in step #1.
-* 4.) Run "Build Hak.cmd".
+* 4.) Run "Build Erf.cmd".
