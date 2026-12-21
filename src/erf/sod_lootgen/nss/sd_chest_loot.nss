@@ -1,3 +1,5 @@
+//:: sd_chest_loot.nss
+
 #include "sd_lootsystem"
 
 void main()
@@ -5,6 +7,11 @@ void main()
  object oPC = GetLastOpenedBy();
  string sTag = GetTag(OBJECT_SELF);
  int iLoot = StringToInt(sTag);
+ 
+ if (iLoot == 0)
+ {
+	 iLoot = Random(30)+1;
+ }
 
  switch (iLoot)
         {
@@ -50,7 +57,17 @@ void main()
          DropArmor(oPC, OBJECT_SELF, 1, 100, 1);
          DropMagicItem(oPC, OBJECT_SELF, 1, 100, 1);
          DropMonkGloves(oPC, OBJECT_SELF, 1, 100, 1);}break;
-        }
+         
+		default: 
+		{  
+			string sWarn = "sd_chest_loot: unrecognized chest tag '" + sTag +  
+							"' on " + GetName(OBJECT_SELF) +  
+							" in area " + GetName(GetArea(OBJECT_SELF));  
+			WriteTimestampedLogEntry(sWarn);  
+			SendMessageToPC(oPC, sWarn); 
+		}
+			break; 			
+		}
 
 object oItem = GetFirstItemInInventory(OBJECT_SELF);
 while (GetIsObjectValid(oItem))

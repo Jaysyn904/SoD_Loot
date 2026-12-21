@@ -1,5 +1,8 @@
+//:: sd_loot_corpse.nss
+
 #include "sd_lootsystem"
 #include "prc_inc_racial"
+
 void BodyFade(object oHostBody, object oBlood)
 {
   object oBones;

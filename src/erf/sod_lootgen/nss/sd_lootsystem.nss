@@ -12,49 +12,19 @@
 #include "prc_x2_itemprop"
 #include "nw_i0_generic"
 #include "clgs_inc"
+#include "inc_colorstring"
+
 //////////////////////////////////////////////////////////
 //: Constants
 //:
 //:note* See line 4408 for specific item droprate configuration
 
+const int SD_DEBUG = FALSE;
+
 const int LUCK_CHANCE = 5000; // 1 in x chance getting a much better item (0 for off)
 const int DROP_RATE = 1;      // % modifyer for loot drop (see line 4619 for specifics)
 const int CHANCE_WORN = 0;   // % chance of worn item (0 for off)
 const int CHANCE_BROKEN = 0;  // % chance of broken item (0 for off)
-
-    int iRandomShoulder = Random(24),
-        iRandomBicep = Random(15),
-        iRandomForearm = Random(23),
-        iRandomHand = Random(9),
-        iRandomThigh = Random(16),
-        iRandomShins = Random(21),
-        iRandomFeet = Random(16),
-        iRandomRobe = Random(11),
-        iRandomPelvis = Random(37),
-        iRandomBelt = Random(16),
-        iRandomNeck = Random(6),
-        iRandomChest = Random(61);
-
-
-     int iRandomArmor1 = Random(175),
-        iRandomArmor2 = Random(175),
-        iRandomArmor3 = Random(175),
-        iRandomArmor4 = Random(175),
-        iRandomArmor5 = Random(175),
-        iRandomArmor6 = Random(175);
-
-    int iRandomWeapon1 = d4(),
-        iRandomWeapon2 = d4(),
-        iRandomWeapon3 = d4();
-
-    int  iRandomCloak = Random(16),
-         iRandomHelmet = Random(124);
-
-    int iRandRing = Random(238),
-        iRandBelt = Random(255),
-        iRandAmulet = Random(255),
-        iRandBracer = Random(178),
-        iRandGauntlet = Random(199);
 
 // Generates a random weapon
 // =======================================
@@ -141,6 +111,13 @@ void DropMisc(object oMob, object oSack);
 // oSack = the object into which you will spawn the rod or wand
 void DropRodWand(object oMob, object oSack);
 
+// Generates a random socketable gem
+// =======================================
+// oMob = the creature that just died
+// oSack = the object into which you will spawn the gem
+// iRange = the quality of the gem: 1=lowest 5=highest
+void DropGem(object oMob, object oSack, int iRange);
+
 // Generates random gold
 // ==================================================
 // oMob = the creature that just died
@@ -168,7 +145,7 @@ void sd_droploot (object oMob, object oSack);
 // (7 - pally (8 - druid (9 - ranger (10 - monk (11 - barb (12 - weapon sets
 // Default is 0: this will instead choose randomly from every item regardless
 // of class
-void DropSetItem(object oMob, object oSack, int iClass = 0);
+void DropSetItem(object oMob, object oSack, int iClass = CLASS_TYPE_INVALID);
 
 // CHEST CLEARER
 void ClearChest (object oMob)
@@ -181,37 +158,31 @@ void ClearChest (object oMob)
        }
 }
 
-const string COLORTOKEN ="                  ##################$%&'()*+,-./0123456789:;;==?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[[]^_`abcdefghijklmnopqrstuvwxyz{|}~~€‚ƒ„…†‡ˆ‰Š‹Œ‘’“”•–—˜™š›œŸ¡¡¢£¤¥¦§¨©ª«¬¬®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏĞÑÒÓÔÕÖ×ØÙÚÛÜİŞßàáâãäåæçèéêëìíîïğñòóôõö÷øùúûüışş";
-
-string ColorString(string sText, int nRed=255, int nGreen=255, int nBlue=255)
-{
-    return "<c" + GetSubString(COLORTOKEN, nRed, 1) + GetSubString(COLORTOKEN, nGreen, 1) + GetSubString(COLORTOKEN, nBlue, 1) + ">" + sText + "</c>";
-}
-
 void SetThreatLevel(object oMob)
 {
- int iHD = GetHitDice(OBJECT_SELF);
- int iRange;
- string sName;
- string cName = GetName(oMob);
+	int iHD = GetHitDice(OBJECT_SELF);
+	int iRange;
+	string sName;
+	string cName = GetName(oMob);
 
 
-if (iHD>0&&iHD<11)iRange=1;    // lvl 1-10
-if (iHD>10&&iHD<19)iRange=2;   // lvl 11-18
-if (iHD>18&&iHD<28)iRange=3;  // lvl 19-27
-if (iHD>27&&iHD<36)iRange=4;  // lvl 28-35
-if (iHD>35&&iHD<61)iRange=5;  // lvl 36-40
+	if (iHD>0&&iHD<11)iRange=1;    // lvl 1-10
+	if (iHD>10&&iHD<19)iRange=2;   // lvl 11-18
+	if (iHD>18&&iHD<28)iRange=3;  // lvl 19-27
+	if (iHD>27&&iHD<36)iRange=4;  // lvl 28-35
+	if (iHD>35&&iHD<61)iRange=5;  // lvl 36-40
 
- switch(iRange)
-       {
-        case 1: sName = ColorString(cName,255, 255, 255); break;
-        case 2: sName = ColorString(cName,189, 183, 107); break;
-        case 3: sName = ColorString(cName,218, 165, 32); break;
-        case 4: sName = ColorString(cName,210, 105, 30); break;
-        case 5: sName = ColorString(cName,255, 0, 0); break;
-       }
- if (GetLocalInt(OBJECT_SELF, "BOSS")==1)sName = ColorString(cName,255, 255, 0);
- SetName(oMob, sName);
+	switch(iRange)
+	{
+		case 1: sName = ColorString(cName,255, 255, 255); break;
+		case 2: sName = ColorString(cName,189, 183, 107); break;
+		case 3: sName = ColorString(cName,218, 165, 32); break;
+		case 4: sName = ColorString(cName,210, 105, 30); break;
+		case 5: sName = ColorString(cName,255, 0, 0); break;
+	}
+	if (GetLocalInt(oMob, "BOSS")==1)sName = ColorString(cName,255, 255, 0);
+	
+	SetName(oMob, sName);
 }
 
 void NameSack(object oSack)
@@ -568,46 +539,46 @@ if (iRange==4||iRange==5)
      iRoll = Random(40)+1;     // scrolls valued above 3200
      switch (iRoll)
         {
-        case 1: sType = "nw_it_sparscr806";
-        case 2: sType = "x2_it_spdvscr804";
-        case 3: sType = "x1_it_sparscr801";
-        case 4: sType = "x1_it_sparscr901";
-        case 5: sType = "x2_it_sparscr901";
-        case 6: sType = "x2_it_sparscr801";
-        case 7: sType = "x1_it_spdvscr803";
-        case 8: sType = "x1_it_spdvscr804";
-        case 9: sType = "nw_it_sparscr905";
-        case 10: sType = "x2_it_spdvscr901";
-        case 11: sType = "nw_it_sparscr908";
-        case 12: sType = "nw_it_sparscr902";
-        case 13: sType = "nw_it_sparscr803";
-        case 14: sType = "nw_it_sparscr912";
-        case 15: sType = "nw_it_sparscr809";
-        case 16: sType = "x2_it_spdvscr902";
-        case 17: sType = "nw_it_sparscr804";
-        case 18: sType = "nw_it_sparscr807";
-        case 19: sType = "nw_it_sparscr806";
-        case 20: sType = "x2_it_spdvscr801";
-        case 21: sType = "nw_it_sparscr906";
-        case 22: sType = "nw_it_sparscr801";
-        case 23: sType = "nw_it_sparscr901";
-        case 24: sType = "x2_it_spdvscr802";
-        case 25: sType = "nw_it_sparscr903";
-        case 26: sType = "nw_it_sparscr808";
-        case 27: sType = "nw_it_sparscr910";
-        case 28: sType = "x2_it_spdvscr903";
-        case 29: sType = "nw_it_sparscr904";
-        case 30: sType = "nw_it_sparscr805";
-        case 31: sType = "x1_it_spdvscr802";
-        case 32: sType = "nw_it_sparscr911";
-        case 33: sType = "x1_it_spdvscr901";
-        case 34: sType = "nw_it_sparscr909";
-        case 35: sType = "nw_it_sparscr907";
-        case 36: sType = "x1_it_spdvscr801";
-        case 37: sType = "nw_it_sparscr906";
-        case 38: sType = "nw_it_sparscr808";
-        case 39: sType = "x2_it_sparscr801";
-        case 40: sType = "x2_it_spdvscr804";
+        case 1: sType = "nw_it_sparscr806"; break;
+        case 2: sType = "x2_it_spdvscr804"; break;
+        case 3: sType = "x1_it_sparscr801"; break;
+        case 4: sType = "x1_it_sparscr901"; break;
+        case 5: sType = "x2_it_sparscr901"; break;
+        case 6: sType = "x2_it_sparscr801"; break;
+        case 7: sType = "x1_it_spdvscr803"; break;
+        case 8: sType = "x1_it_spdvscr804"; break;
+        case 9: sType = "nw_it_sparscr905"; break;
+        case 10: sType = "x2_it_spdvscr901"; break;
+        case 11: sType = "nw_it_sparscr908"; break;
+        case 12: sType = "nw_it_sparscr902"; break; 
+        case 13: sType = "nw_it_sparscr803"; break;
+        case 14: sType = "nw_it_sparscr912"; break;
+        case 15: sType = "nw_it_sparscr809"; break;
+        case 16: sType = "x2_it_spdvscr902"; break;
+        case 17: sType = "nw_it_sparscr804"; break;
+        case 18: sType = "nw_it_sparscr807"; break;
+        case 19: sType = "nw_it_sparscr806"; break;
+        case 20: sType = "x2_it_spdvscr801"; break;
+        case 21: sType = "nw_it_sparscr906"; break;
+        case 22: sType = "nw_it_sparscr801"; break;
+        case 23: sType = "nw_it_sparscr901"; break;
+        case 24: sType = "x2_it_spdvscr802"; break;
+        case 25: sType = "nw_it_sparscr903"; break;
+        case 26: sType = "nw_it_sparscr808"; break;
+        case 27: sType = "nw_it_sparscr910"; break;
+        case 28: sType = "x2_it_spdvscr903"; break;
+        case 29: sType = "nw_it_sparscr904"; break;
+        case 30: sType = "nw_it_sparscr805"; break;
+        case 31: sType = "x1_it_spdvscr802"; break;
+        case 32: sType = "nw_it_sparscr911"; break;
+        case 33: sType = "x1_it_spdvscr901"; break;
+        case 34: sType = "nw_it_sparscr909"; break;
+        case 35: sType = "nw_it_sparscr907"; break;
+        case 36: sType = "x1_it_spdvscr801"; break;
+        case 37: sType = "nw_it_sparscr906"; break;
+        case 38: sType = "nw_it_sparscr808"; break;
+        case 39: sType = "x2_it_sparscr801"; break;
+        case 40: sType = "x2_it_spdvscr804"; break;
        }
    }
 
@@ -732,14 +703,17 @@ void DropMisc(object oMod, object oSack)
  CreateItemOnObject(sName, oSack, 1);
 }
 
-void DropSetItem(object oMod, object oSack, int iClass)
+void DropSetItem(object oMod, object oSack, int iClass = CLASS_TYPE_INVALID)
 {
  string sName;
  int iDice;
 
- if (iClass==0)iClass = d12();
+ if (iClass == CLASS_TYPE_INVALID)
+ {
+	 iClass = (Random(9)+1);
+ }
 
- switch (iClass)
+ switch (Random(9)+1)
   {
    case 1:{        // STR Fighter Set
         iDice = d6();
@@ -796,18 +770,18 @@ void DropSetItem(object oMod, object oSack, int iClass)
         case 5: sName = "sd_cleric_s1_5"; break;
         case 6: sName = "sd_cleric_s1_6"; break;
         }} break;
-   case 6:{        // Bard Set
-        iDice = d6();
-        switch(iDice)
-        {
-        case 1: sName = "sd_bard_s1_1"; break;
-        case 2: sName = "sd_bard_s1_2"; break;
-        case 3: sName = "sd_bard_s1_3"; break;
-        case 4: sName = "sd_bard_s1_4"; break;
-        case 5: sName = "sd_bard_s1_5"; break;
-        case 6: sName = "sd_bard_s1_6"; break;
-        }}break;
-   case 7:{        // Paladin Set
+   // case 6:{        // Bard Set
+        // iDice = d6();
+        // switch(iDice)
+        // {
+        // case 1: sName = "sd_bard_s1_1"; break;
+        // case 2: sName = "sd_bard_s1_2"; break;
+        // case 3: sName = "sd_bard_s1_3"; break;
+        // case 4: sName = "sd_bard_s1_4"; break;
+        // case 5: sName = "sd_bard_s1_5"; break;
+        // case 6: sName = "sd_bard_s1_6"; break;
+        // }}break;
+   case 6:{        // Paladin Set
         iDice = d6();
         switch(iDice)
         {
@@ -818,7 +792,7 @@ void DropSetItem(object oMod, object oSack, int iClass)
         case 5: sName = "sd_paladin_s1_5"; break;
         case 6: sName = "sd_paladin_s1_6"; break;
         }}break;
-   case 8:{        // Druid Set
+   case 7:{        // Druid Set
         iDice = d6();
         switch(iDice)
         {
@@ -829,18 +803,18 @@ void DropSetItem(object oMod, object oSack, int iClass)
         case 5: sName = "sd_druid_s1_5"; break;
         case 6: sName = "sd_druid_s1_6"; break;
         }}break;
-   case 9:{        // Ranger Set
-        iDice = d6();
-        switch(iDice)
-        {
-        case 1: sName = "sd_ranger_s1_1"; break;
-        case 2: sName = "sd_ranger_s1_2"; break;
-        case 3: sName = "sd_ranger_s1_3"; break;
-        case 4: sName = "sd_ranger_s1_4"; break;
-        case 5: sName = "sd_ranger_s1_5"; break;
-        case 6: sName = "sd_ranger_s1_6"; break;
-        }}break;
-   case 10:{        // Monk Set
+   // case 9:{        // Ranger Set
+        // iDice = d6();
+        // switch(iDice)
+        // {
+        // case 1: sName = "sd_ranger_s1_1"; break;
+        // case 2: sName = "sd_ranger_s1_2"; break;
+        // case 3: sName = "sd_ranger_s1_3"; break;
+        // case 4: sName = "sd_ranger_s1_4"; break;
+        // case 5: sName = "sd_ranger_s1_5"; break;
+        // case 6: sName = "sd_ranger_s1_6"; break;
+        // }}break;
+   case 8:{        // Monk Set
         iDice = d6();
         switch(iDice)
         {
@@ -851,41 +825,45 @@ void DropSetItem(object oMod, object oSack, int iClass)
         case 5: sName = "sd_monk_s1_5"; break;
         case 6: sName = "sd_monk_s1_6"; break;
         }}break;
-   case 11:{        // Barbarian Set
+   case 9:
+   {        // Barbarian Set
         iDice = d6();
         switch(iDice)
-        {
-        case 1: sName = "sd_barb_s1_6"; break;
-        case 2: sName = "sd_barb_s1_1"; break;
-        case 3: sName = "sd_barb_s1_2"; break;
-        case 4: sName = "sd_barb_s1_3"; break;
-        case 5: sName = "sd_barb_s1_4"; break;
-        case 6: sName = "sd_barb_s1_5"; break;
-        }}break;
-   case 12:{        // Duel Weapon/Weapon & Shield Sets
-        iDice = d6();
-        switch(iDice)
-        {
-        case 1: sName = "sd_weap_s1_1"; break;
-        case 2: sName = "sd_weap_s1_2"; break;
-        case 3: sName = "sd_weap_s2_1"; break;
-        case 4: sName = "sd_weap_s2_2"; break;
-        case 5: sName = "sd_weap_s3_1"; break;
-        case 6: sName = "sd_weap_s3_2"; break;
-        }}break;
+		{
+			case 1: sName = "sd_barb_s1_1"; break;
+			case 2: sName = "sd_barb_s1_2"; break;
+			case 3: sName = "sd_barb_s1_3"; break;
+			case 4: sName = "sd_barb_s1_4"; break;
+			case 5: sName = "sd_barb_s1_5"; break;
+			case 6: sName = "sd_barb_s1_6"; break;
+        }
+	}break;
+   // case 12:{        // Duel Weapon/Weapon & Shield Sets
+        // iDice = d6();
+        // switch(iDice)
+        // {
+        // case 1: sName = "sd_weap_s1_1"; break;
+        // case 2: sName = "sd_weap_s1_2"; break;
+        // case 3: sName = "sd_weap_s2_1"; break;
+        // case 4: sName = "sd_weap_s2_2"; break;
+        // case 5: sName = "sd_weap_s3_1"; break;
+        // case 6: sName = "sd_weap_s3_2"; break;
+        // }}break;
   }
 // comming soon: Ring Sets, Ammy/Ring Sets
 
-
 //////////////////////////////////////
 //:Debugging
- FloatingTextStringOnCreature("Class: "+IntToString(iClass), oMod);
- FloatingTextStringOnCreature("Roll: "+IntToString(iDice), oMod);
- FloatingTextStringOnCreature(sName, oMod);
 
- CreateItemOnObject(sName, oSack, 1);
+	if(SD_DEBUG)
+	{
+		FloatingTextStringOnCreature("Class: "+IntToString(iClass), oMod);
+		FloatingTextStringOnCreature("Roll: "+IntToString(iDice), oMod);
+		FloatingTextStringOnCreature(sName, oMod);
+
+		CreateItemOnObject(sName, oSack, 1);
+	}
 }
-
 
 void DropGold (object oMob, object oSack, int iBonus)
 {
@@ -2331,6 +2309,7 @@ itemproperty ipAdd;
 ipAdd = ItemPropertyTrueSeeing();
 IPSafeAddItemProperty(oItem, ipAdd);
 }
+
 void DarkvisionImbue(object oItem)
 {
 itemproperty ipAdd;
@@ -2813,7 +2792,31 @@ SetIdentified(oItem, FALSE);
          ++iHasteQual;
     }
 
-  DelayCommand(0.4, ChangeArmor(oItem, iRandomShoulder, iRandomBicep, iRandomForearm, iRandomHand, iRandomThigh, iRandomShins, iRandomFeet, iRandomPelvis, iRandomBelt, iRandomNeck, iRandomChest, iRandomArmor1, iRandomArmor2, iRandomArmor3, iRandomArmor4, iRandomArmor5, iRandomArmor6, oSack));
+	int iRandomArmor1 = Random(175),
+		iRandomArmor2 = Random(175),
+		iRandomArmor3 = Random(175),
+		iRandomArmor4 = Random(175),
+		iRandomArmor5 = Random(175),
+		iRandomArmor6 = Random(175);
+		
+    int iRandomShoulder = Random(24),
+        iRandomBicep = Random(15),
+        iRandomForearm = Random(23),
+        iRandomHand = Random(9),
+        iRandomThigh = Random(16),
+        iRandomShins = Random(21),
+        iRandomFeet = Random(16),
+        iRandomRobe = Random(11),
+        iRandomPelvis = Random(37),
+        iRandomBelt = Random(16),
+        iRandomNeck = Random(6),
+        iRandomChest = Random(61);		
+
+	DelayCommand(0.4, ChangeArmor(oItem, iRandomShoulder, iRandomBicep, iRandomForearm,
+											iRandomHand, iRandomThigh, iRandomShins, iRandomFeet, 
+											iRandomPelvis, iRandomBelt, iRandomNeck, iRandomChest, 
+											iRandomArmor1, iRandomArmor2, iRandomArmor3, iRandomArmor4, 
+											iRandomArmor5, iRandomArmor6, oSack));
 
 
       switch(iAbilQual)
@@ -2858,6 +2861,7 @@ SetIdentified(oItem, FALSE);
 
 
  }
+
 void DropShield (object oMob, object oSack, int iRange, int SockChance, int iChest)
 {
  object oItem;
@@ -3183,6 +3187,25 @@ void DropMagicItem (object oMob, object oSack, int iRange, int SockChance, int i
         case 20: {sType = "sdring4";sIName = "Coil";iID = 2;} break;
        }
 
+	int iRandomArmor1 = Random(175),
+		iRandomArmor2 = Random(175),
+		iRandomArmor3 = Random(175),
+		iRandomArmor4 = Random(175),
+		iRandomArmor5 = Random(175),
+		iRandomArmor6 = Random(175);
+		
+    int iRandomShoulder = Random(24),
+        iRandomBicep = Random(15),
+        iRandomForearm = Random(23),
+        iRandomHand = Random(9),
+        iRandomThigh = Random(16),
+        iRandomShins = Random(21),
+        iRandomFeet = Random(16),
+        iRandomRobe = Random(11),
+        iRandomPelvis = Random(37),
+        iRandomBelt = Random(16),
+        iRandomNeck = Random(6),
+        iRandomChest = Random(61);
 
   // chance for socketed item
 
@@ -3463,52 +3486,52 @@ if (GetMaster(oMob)!=OBJECT_INVALID)
 
     }
 
-  switch(iQual)
-       {
-        case 1: sName = ColorString("Magical "+sIName,255, 255, 255); break;
-        case 2: sName = ColorString("Enchanted "+sIName, 30, 180, 30); break;
-        case 3: sName = ColorString("Enchanted "+sIName, 30, 180, 30); break;
-        case 4: sName = ColorString("Imbued "+sIName, 5, 90, 255); break;
-        case 5: sName = ColorString("Imbued "+sIName, 5, 90, 255); break;
-        case 6: sName = ColorString("Lesser Planar "+sIName, 185, 1, 200); break;
-        case 7: sName = ColorString("Greater Planar "+sIName, 185, 1, 200); break;
-        case 8: sName = ColorString("Divine "+sIName, 255, 245, 210); break;
-        case 9: sName = ColorString("Divine "+sIName, 255, 245, 210); break;
-        case 10: sName = ColorString("Ancient "+sIName, 180, 180, 80); break;
-       }
-  SetName(oItem, sName);
-    if (GetBaseItemType(oItem) == BASE_ITEM_CLOAK)
-    {
-            DelayCommand(0.4, ColorHelmClk(oItem, iRandomArmor1, iRandomArmor2, iRandomArmor3, iRandomArmor4, iRandomArmor5, iRandomArmor6, iRandomCloak, oSack));
-    }
-
-    if (GetBaseItemType(oItem) == BASE_ITEM_HELMET)
-    {
-            DelayCommand(0.4, ColorHelmClk(oItem, iRandomArmor1, iRandomArmor2, iRandomArmor3, iRandomArmor4, iRandomArmor5, iRandomArmor6, iRandomHelmet, oSack));
-    }
-
+	switch(iQual)  
+	{  
+		case 1:  sName = ColorString("Magical "+sIName,        255, 255, 255); break; // white  
+		case 2:  sName = ColorString("Enchanted "+sIName,       30, 180,  30); break; // green  
+		case 3:  sName = ColorString("Arcane "+sIName,          30, 200, 120); break; // teal-green  
+		case 4:  sName = ColorString("Imbued "+sIName,           5,  90, 255); break; // blue  
+		case 5:  sName = ColorString("Runed "+sIName,            5, 160, 255); break; // sky blue  
+		case 6:  sName = ColorString("Lesser Planar "+sIName,  185,   1, 200); break; // purple  
+		case 7:  sName = ColorString("Greater Planar "+sIName, 220,  60, 220); break; // bright magenta  
+		case 8:  sName = ColorString("Divine "+sIName,         255, 245, 210); break; // pale gold  
+		case 9:  sName = ColorString("Celestial "+sIName,      255, 215,  80); break; // gold  
+		case 10: sName = ColorString("Ancient "+sIName,        255,  80,  40); break; // orange-red  
+	}
+	
+	SetName(oItem, sName);
+	if (GetBaseItemType(oItem) == BASE_ITEM_CLOAK)
+	{
+		int  iRandomCloak = Random(16);
+		DelayCommand(0.4, ColorHelmClk(oItem, iRandomArmor1, iRandomArmor2, iRandomArmor3, iRandomArmor4, iRandomArmor5, iRandomArmor6, iRandomCloak, oSack));
+	}
+	if (GetBaseItemType(oItem) == BASE_ITEM_HELMET)
+	{
+		int iRandomHelmet = Random(124);
+		DelayCommand(0.4, ColorHelmClk(oItem, iRandomArmor1, iRandomArmor2, iRandomArmor3, iRandomArmor4, iRandomArmor5, iRandomArmor6, iRandomHelmet, oSack));
+	}
     if (GetBaseItemType(oItem) == BASE_ITEM_RING)
     {
-        DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandRing, oSack));
+        int iRandRing = Random(238);
+		DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandRing, oSack));
     }
-
-        if (GetBaseItemType(oItem) == BASE_ITEM_BELT)
-    {
-         DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandBelt, oSack));
-    }
-
-        if (GetBaseItemType(oItem) == BASE_ITEM_AMULET)
-    {
-        DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandAmulet, oSack));
-    }
-
-        if (GetBaseItemType(oItem) == BASE_ITEM_BRACER)
-    {
-        DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandBracer, oSack));
-    }
-
+	if (GetBaseItemType(oItem) == BASE_ITEM_BELT)
+	{
+		int iRandBelt = Random(255);
+		DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandBelt, oSack));
+	}
+	if (GetBaseItemType(oItem) == BASE_ITEM_AMULET)
+	{
+		int iRandAmulet = Random(255);
+		DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandAmulet, oSack));
+	}
+	if (GetBaseItemType(oItem) == BASE_ITEM_BRACER)
+	{
+		int iRandBracer = Random(178);
+		DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandBracer, oSack));
+	}
 }
-
 
 void DropMonkGloves (object oMob, object oSack, int iRange, int SockChance, int iChest)
 {
@@ -3789,11 +3812,12 @@ oItem = CreateItemOnObject(sType, oSack, 1, "sf_socket_item");
         case 9: sName = ColorString("Divine "+sIName, 255, 245, 210); break;
         case 10: sName = ColorString("Ancient "+sIName, 180, 180, 80); break;
        }
-  SetName(oItem, sName);
-  SetIdentified(oItem, FALSE);
-  DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandGauntlet, oSack));
+	SetName(oItem, sName);
+	SetIdentified(oItem, FALSE);
+	
+	int iRandGauntlet = Random(199);
+	DelayCommand(0.4, ChangeRingAmuBelt(oItem, iRandGauntlet, oSack));
 }
-
 
 void DropWeapon (object oMob, object oSack, int iRange, int SockChance, int iChest)
 {
@@ -3803,6 +3827,10 @@ void DropWeapon (object oMob, object oSack, int iRange, int SockChance, int iChe
  int iRoll;
  int iQual = 0;
  int iWType = 0;
+
+	int iRandomWeapon1 = d4(),
+		iRandomWeapon2 = d4(),
+		iRandomWeapon3 = d4();
 
  iRoll = d20(2);
  switch(iRoll)
@@ -5431,7 +5459,6 @@ iRoll = d100();
 
 }
 
-
 void DropGem (object oMob, object oSack, int iRange)
 {
  object oItem;
@@ -5445,13 +5472,13 @@ void DropGem (object oMob, object oSack, int iRange)
  string sType3;
  string sName, pName;
 
- iRoll=d100();
- if (iRoll<32)
- oItem = CreateItemOnObject("sd_rune", oSack, 1);
- else if (iRoll>32&&iRoll<65)
- oItem = CreateItemOnObject("sd_rune2", oSack, 1);
- else if (iRoll>65)
- oItem = CreateItemOnObject("sd_rune3", oSack, 1);
+iRoll = d100();  
+if (iRoll <= 40)  
+    oItem = CreateItemOnObject("sd_rune", oSack, 1);  
+else if (iRoll <= 75)  
+    oItem = CreateItemOnObject("sd_rune2", oSack, 1);  
+else  
+    oItem = CreateItemOnObject("sd_rune3", oSack, 1);
 
  SetIdentified(oItem, FALSE);
 
@@ -5780,7 +5807,6 @@ else if (iRoll==10)             // damage rune
 }
 
 
-
 void sd_droploot (object oMob, object oSack)
 {
 object oPC = GetLastKiller();
@@ -5788,16 +5814,8 @@ effect eVFX = EffectVisualEffect(VFX_IMP_REMOVE_CONDITION);
 effect eDust = EffectVisualEffect(VFX_IMP_DUST_EXPLOSION);
 effect eLink = EffectLinkEffects(eVFX, eDust);
 
-// no loot if killed in stonewatch
-// chances are it was an uber guard
-// and not the PC that did the killing.
-// This is to prevent easy looting higher mobs
-
-if (GetTag(GetArea(oMob))=="Stonewatch")return;
-
 // animals dont usually carry wares - but you can skin em!
 // This is to prevent tiny rats dropping full plate mail - can't have that!
-
 
 /////////////////////////////////////////
 //::Droprate config::
@@ -5812,27 +5830,33 @@ if (iDiff==0)lMod = DROP_RATE; //default
 if (iDiff==1)lMod = DROP_RATE;
 if (iDiff==2)lMod = DROP_RATE;
 
+// Bosses have high chance to drop loot (never broken or worn)
+//if (GetLocalInt(oMob, "BOSS")==1){lMod = 85; DamBroke = 1;}
+
+int iGoldBonus = 0;  
+if (GetLocalInt(oMob, "BOSS")==1)
+{
+	lMod = 85; DamBroke = 1; iGoldBonus = GetHitDice(oMob)*50;
+}  
+
 // Make monk gloves a rare drop except when the player is a lvl 5+ monk
 if (GetLevelByClass(CLASS_TYPE_MONK, oPC)>5||
     GetLevelByClass(CLASS_TYPE_MONK, GetMaster(oPC))>5)mMod = 8;
 else mMod=lMod-1;
 
-// Bosses have high chance to drop loot (never broken or worn)
-if (GetLocalInt(oMob, "BOSS")==1){lMod = 85; DamBroke = 1;}
-
-int WeapChance =    1;        // % chance to drop a weapon
-int MonkChance =    1;          // % chance to drop monk gloves
-int SockChance =    1;            // % chance to drop a socketed item
-int ArmorChance =   1;        // % chance to drop armor or a shield
-int MItemChance =   1;        // % chance to drop a magic item
-int RodWandChance = 1;        // % chance to drop a wand/rod item
-int AmmoChance =    1;        // % chance to drop a bolt or an arrow
-int GoldChance =    8;       // % chance to drop some gold
-int PotChance =     1;       // % chance to drop a potion
-int ScrollChance =  1;       // % chance to drop a magic scroll
-int GemChance =     lMod;          // % chance to drop a socket gem
-int MiscChance =    1;             // % chance to drop a miscellaneous item
-int SetItemChance = 1;             // % chance to drop a class item setpiece
+int WeapChance =    1;		// % chance to drop a weapon
+int MonkChance =    1+mMod;		// % chance to drop monk gloves
+int SockChance =    1;		// % chance to drop a socketed item
+int ArmorChance =   1;		// % chance to drop armor or a shield
+int MItemChance =   1;		// % chance to drop a magic item
+int RodWandChance = 1;		// % chance to drop a wand/rod item
+int AmmoChance =    1;		// % chance to drop a bolt or an arrow
+int GoldChance =    8;		// % chance to drop some gold
+int PotChance =     1;		// % chance to drop a potion
+int ScrollChance =  1;		// % chance to drop a magic scroll
+int GemChance =     lMod;		// % chance to drop a socket gem
+int MiscChance =    1;		// % chance to drop a miscellaneous item
+int SetItemChance = 1;		// % chance to drop a class item setpiece
 //
 //
 /////////////////////////////////////////////////
@@ -5847,9 +5871,9 @@ int iMage;
 
 // only casters drop scrolls, wands and rods
 
-if (GetLevelByClass(CLASS_TYPE_DRUID)>0||GetLevelByClass(CLASS_TYPE_BARD)>0
-    ||GetLevelByClass(CLASS_TYPE_CLERIC)>0||GetLevelByClass(CLASS_TYPE_SORCERER)>0
-    ||GetLevelByClass(CLASS_TYPE_WIZARD)>0) iMage=1;
+if (GetLevelByClass(CLASS_TYPE_DRUID, oMob)>0||GetLevelByClass(CLASS_TYPE_BARD, oMob)>0
+    ||GetLevelByClass(CLASS_TYPE_CLERIC, oMob)>0||GetLevelByClass(CLASS_TYPE_SORCERER, oMob)>0
+    ||GetLevelByClass(CLASS_TYPE_WIZARD, oMob)>0) iMage=1;
 
 
 
@@ -5886,9 +5910,9 @@ if (iDice<GoldChance+1)DropGold(oMob, oSack, DamBroke); if (iDice<GoldChance+1)F
 iDice = d100();
 if (iDice<RodWandChance+1)DropRodWand(oMob, oSack); if (iDice<RodWandChance+1) FloatingTextStringOnCreature("Your defeated foe has dropped a wand!", oPC); if (iDice<RodWandChance+1)ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eLink, GetLocation(oSack));
 
-// SetItem Roll ** Comming Soon **
-//iDice = d100();
-//if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
+// SetItem Roll 
+iDice = d100();
+if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
 
 // Weapon Roll
 iDice = d100();
@@ -5932,24 +5956,19 @@ if (iDice<PotChance+1)DropPot(oMob, oSack); if (iDice<PotChance+1) FloatingTextS
 iDice = d100();
 if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange); if (iDice<ScrollChance+1) FloatingTextStringOnCreature("Your defeated foe has dropped a scroll!", oPC);
 
+// Gem Roll  
+iDice = d100();  
+if (iDice<GemChance+1) DropGem(oMob, oSack, iRange);  
+if (iDice<GemChance+1) FloatingTextStringOnCreature("Your defeated foe has dropped a gem!", oPC);
 
 }
 
 void sd_dropboss (object oMob, object oSack)
-
 {
 object oPC = GetLastKiller();
 
-// no loot if killed in stonewatch
-// chances are it was an uber guard
-// and not the PC that did the killing.
-// This is to prevent easy looting higher mobs
-
-if (GetTag(GetArea(oMob))=="Stonewatch")return;
-
 // animals dont usually carry wares - but you can skin em!
 // This is to prevent tiny rats dropping full plate mail - can't have that!
-
 
 /////////////////////////////////////////
 //::Droprate config::
@@ -5964,6 +5983,15 @@ if (iDiff==0)lMod = DROP_RATE; //default
 if (iDiff==1)lMod = DROP_RATE;
 if (iDiff==2)lMod = DROP_RATE;
 
+// Bosses have high chance to drop loot (never broken or worn)
+//if (GetLocalInt(oMob, "BOSS")==1){lMod = 85; DamBroke = 1;}
+
+int iGoldBonus = 0;  
+if (GetLocalInt(oMob, "BOSS")==1)
+{
+	lMod = 85; DamBroke = 1; iGoldBonus = GetHitDice(oMob)*50;
+}  
+
 // Make monk gloves a rare drop except when the player is a lvl 5+ monk
 if (GetLevelByClass(CLASS_TYPE_MONK, oPC)>5||
     GetLevelByClass(CLASS_TYPE_MONK, GetMaster(oPC))>5)mMod = 8;
@@ -5973,7 +6001,7 @@ else mMod=lMod-1;
 if (GetLocalInt(oMob, "BOSS")==1){lMod = 85; DamBroke = 1;}
 
 int WeapChance =    5;        // % chance to drop a weapon
-int MonkChance =    3;          // % chance to drop monk gloves
+int MonkChance =    3+mMod;          // % chance to drop monk gloves
 int SockChance =    1;            // % chance to drop a socketed item
 int ArmorChance =   5;        // % chance to drop armor or a shield
 int MItemChance =   3;        // % chance to drop a magic item
@@ -5999,9 +6027,9 @@ int iMage;
 
 // only casters drop scrolls, wands and rods
 
-if (GetLevelByClass(CLASS_TYPE_DRUID)>0||GetLevelByClass(CLASS_TYPE_BARD)>0
-    ||GetLevelByClass(CLASS_TYPE_CLERIC)>0||GetLevelByClass(CLASS_TYPE_SORCERER)>0
-    ||GetLevelByClass(CLASS_TYPE_WIZARD)>0) iMage=1;
+if (GetLevelByClass(CLASS_TYPE_DRUID, oMob)>0||GetLevelByClass(CLASS_TYPE_BARD, oMob)>0
+    ||GetLevelByClass(CLASS_TYPE_CLERIC, oMob)>0||GetLevelByClass(CLASS_TYPE_SORCERER, oMob)>0
+    ||GetLevelByClass(CLASS_TYPE_WIZARD, oMob)>0) iMage=1;
 
 
 
@@ -6037,9 +6065,9 @@ if (iDice<GoldChance+1)DropGold(oMob, oSack, DamBroke);
 iDice = d100();
 if (iDice<RodWandChance+1)DropRodWand(oMob, oSack);
 
-// SetItem Roll ** Comming Soon **
-//iDice = d100();
-//if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
+// SetItem Roll
+iDice = d100();
+if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
 
 // Weapon Roll
 iDice = d10();
@@ -6082,13 +6110,20 @@ if (iDice<PotChance+1)DropPot(oMob, oSack);
 iDice = d100();
 if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange);
 
+// Gem Roll  
+	iDice = d100();  
+	if (iDice<GemChance+1)
+	{	
+		DropGem(oMob, oSack, iRange);  
+		FloatingTextStringOnCreature("Your defeated foe has dropped a gem!", oPC);
+	}
 }
 
 
 void wk_chestloot (object oSack)
 {
 object oPC = GetLastUsedBy();
-object oMob = GetLastUsedBy();
+object oMob = OBJECT_SELF;
 /////////////////////////////////////////
 //::Droprate config::
 //
@@ -6142,9 +6177,9 @@ if (LUCK_CHANCE>0)
 iDice = d100();
 if (iDice<RodWandChance+1)DropRodWand(oMob, oSack);
 
-// SetItem Roll ** Comming Soon **
-//iDice = d100();
-//if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
+// SetItem Roll
+iDice = d100();
+if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
 
 // Weapon Roll
 iDice = d20();
@@ -6183,118 +6218,105 @@ if (iDice<PotChance+1)DropPot(oMob, oSack);
 iDice = d100();
 if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange);
 
-
 }
-
-
-
 
 void hy_barrelloot (object oSack)
 {
-object oPC = GetLastUsedBy();
-object oMob = GetLastUsedBy();
-/////////////////////////////////////////
-//::Droprate config::
-//
-int DamBroke = 0;
-int lMod;
+	object oPC = GetLastUsedBy();
+	object oMob = GetLastUsedBy();
+	/////////////////////////////////////////
+	//::Droprate config::
+	//
+	int DamBroke = 0;
+	int lMod;
 
-lMod = DROP_RATE; //default
+	lMod = DROP_RATE; //default
 
-/////////////////////////////////////////////////
-//::initiate variables::                       //
-int iDice;
-int iHD = GetLocalInt(OBJECT_SELF,"BossLoot");
-int iRange = iHD;
-int iMage;
-
-
-// Bosses have high chance to drop loot (never broken or worn)
-lMod = lMod + iHD;
-
-int PotChance =     25+lMod;       // % chance to drop a potion
-int ScrollChance =  5+lMod;       // % chance to drop a magic scroll
+	/////////////////////////////////////////////////
+	//::initiate variables::                       //
+	int iDice;
+	int iHD = GetLocalInt(OBJECT_SELF,"BossLoot");
+	int iRange = iHD;
+	int iMage;
 
 
+	// Bosses have high chance to drop loot (never broken or worn)
+	lMod = lMod + iHD;
 
-////////////////////////////////////////////////
-// Cycle through the various drops until the number of items for the boss are
-// all dropped.  This guarantees that each boss level will be distinct.
-// Note that the luck chance to increase the value of the loot does not
-// affect the number of items to drop.
-
-
-
-// SetItem Roll ** Comming Soon **
-//iDice = d100();
-//if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
+	int PotChance =     25+lMod;       // % chance to drop a potion
+	int ScrollChance =  5+lMod;       // % chance to drop a magic scroll
+	int SetItemChance = 1;             // % chance to drop a class item setpiece
 
 
+	////////////////////////////////////////////////
+	// Cycle through the various drops until the number of items for the boss are
+	// all dropped.  This guarantees that each boss level will be distinct.
+	// Note that the luck chance to increase the value of the loot does not
+	// affect the number of items to drop.
 
-// Pot Roll
-iDice = d100();
-if (iDice<PotChance+1)DropPot(oMob, oSack);
+	// SetItem Roll
+	iDice = d100();
+	if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
 
-// Pot Roll
-iDice = d100();
-if (iDice<PotChance+1)DropPot(oMob, oSack);
+	// Pot Roll
+	iDice = d100();
+	if (iDice<PotChance+1)DropPot(oMob, oSack);
 
-// Scroll Roll
-iDice = d100();
-if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange);
+	// Pot Roll
+	iDice = d100();
+	if (iDice<PotChance+1)DropPot(oMob, oSack);
+
+	// Scroll Roll
+	iDice = d100();
+	if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange);
 
 }
-
 
 void hy_bookcaseloot (object oSack)
 {
-object oPC = GetLastUsedBy();
-object oMob = GetLastUsedBy();
-/////////////////////////////////////////
-//::Droprate config::
-//
-int DamBroke = 0;
-int lMod;
+	object oPC = GetLastUsedBy();
+	object oMob = GetLastUsedBy();
+	/////////////////////////////////////////
+	//::Droprate config::
+	//
+	int DamBroke = 0;
+	int lMod;
 
-lMod = DROP_RATE; //default
+	lMod = DROP_RATE; //default
 
-/////////////////////////////////////////////////
-//::initiate variables::                       //
-int iDice;
-int iHD = GetLocalInt(OBJECT_SELF,"BossLoot");
-int iRange = iHD;
-int iMage;
+	/////////////////////////////////////////////////
+	//::initiate variables::                       //
+	int iDice;
+	int iHD = GetLocalInt(OBJECT_SELF,"BossLoot");
+	int iRange = iHD;
+	int iMage;
 
+	// Bosses have high chance to drop loot (never broken or worn)
+	lMod = lMod + iHD;
 
-// Bosses have high chance to drop loot (never broken or worn)
-lMod = lMod + iHD;
+	int ScrollChance =  50+lMod;       // % chance to drop a magic scroll
+	int SetItemChance = 1;             // % chance to drop a class item setpiece
 
-int ScrollChance =  50+lMod;       // % chance to drop a magic scroll
+	////////////////////////////////////////////////
+	// Cycle through the various drops until the number of items for the boss are
+	// all dropped.  This guarantees that each boss level will be distinct.
+	// Note that the luck chance to increase the value of the loot does not
+	// affect the number of items to drop.
 
+	// SetItem Roll
+	iDice = d100();
+	if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
 
+	// Scroll Roll
+	iDice = d100();
+	if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange);
 
-////////////////////////////////////////////////
-// Cycle through the various drops until the number of items for the boss are
-// all dropped.  This guarantees that each boss level will be distinct.
-// Note that the luck chance to increase the value of the loot does not
-// affect the number of items to drop.
-
-
-
-// SetItem Roll ** Comming Soon **
-//iDice = d100();
-//if (iDice<SetItemChance+1)DropSetItem(oMob, oSack);
-
-
-// Scroll Roll
-iDice = d100();
-if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange);
-
-// Scroll Roll
-iDice = d100();
-if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange);
+	// Scroll Roll
+	iDice = d100();
+	if (iDice<ScrollChance+1)DropScroll(oMob, oSack, iRange);
 
 }
+
 ///////////////////////////
 //: For test compiling only
-//void main(){}
+//:: void main(){}
